@@ -1,0 +1,5 @@
+#!/usr/bin/bash
+set -eu
+if ! id -u reader >/dev/null 2>&1; then
+    useradd --create-home --home-dir /var/home/reader --user-group reader
+fi

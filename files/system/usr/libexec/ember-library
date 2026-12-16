@@ -1,0 +1,15 @@
+#!/usr/bin/bash
+set -eu
+[[ $(id -un) == reader ]] || exit 0
+
+library="$HOME/Desktop/Offline Library"
+if [[ ! -d "$library" ]]; then
+    mkdir -p "$library"
+    cat > "$library/Start here.txt" <<'EOF'
+Copy your .zim files into this folder, then double-click one to read it in Kiwix.
+To read from a USB drive, select it in the sidebar and open a .zim file there.
+You can return to this folder from the desktop. Firefox is in Applications.
+EOF
+fi
+xdg-mime default org.kiwix.desktop.desktop application/org.kiwix.desktop.x-zim application/x-zim
+thunar "$library"

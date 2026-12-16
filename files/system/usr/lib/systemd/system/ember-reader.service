@@ -1,0 +1,9 @@
+[Unit]
+Description=Create the local EmberOS desktop account
+RequiresMountsFor=/var/home
+After=systemd-sysusers.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/ember-reader
+RemainAfterExit=yes

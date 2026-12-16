@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Open Offline Library
+Exec=/usr/libexec/ember-library
+OnlyShowIn=XFCE;
