@@ -1,5 +1,5 @@
 [Unit]
-Description=Create the local EmberOS desktop account
+Description=Create the local EmberOS desktop and maintenance accounts
 RequiresMountsFor=/var/home
 After=systemd-sysusers.service
 

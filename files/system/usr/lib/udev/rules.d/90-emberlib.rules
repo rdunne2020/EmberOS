@@ -1,0 +1,2 @@
+# The label is set once by the owner. Keep desktop automounters out of the way.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{ID_FS_TYPE}=="ext4", ENV{ID_FS_LABEL_ENC}=="EMBERLIB", ENV{UDISKS_IGNORE}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="run-emberlib.mount"

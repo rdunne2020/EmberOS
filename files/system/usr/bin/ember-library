@@ -1,0 +1,45 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+target=/run/emberlib
+source=/dev/disk/by-label/EMBERLIB
+unit=run-emberlib.mount
+
+fail() {
+    echo "$*" >&2
+    exit 1
+}
+
+case "${1:-}" in
+    unlock) mode=rw; description=read-write ;;
+    lock) mode=ro; description=read-only ;;
+    *) fail 'Usage: sudo ember-library {unlock|lock}' ;;
+esac
+[[ $# == 1 ]] || fail 'Expected one argument.'
+[[ $(id -u) == 0 ]] || fail 'Run with sudo from the admin account.'
+
+matches_library() {
+    findmnt -n -M "$target" -S "$source" -t ext4 "$@" >/dev/null
+}
+
+# A missing partition must never turn the underlying directory into a library.
+if findmnt -n -M "$target" >/dev/null; then
+    matches_library || fail "Unexpected filesystem at $target. No changes made."
+elif [[ $mode == rw ]]; then
+    fail 'No mounted EMBERLIB partition. Check the disk and run lock first.'
+fi
+
+if ! matches_library -O "$mode"; then
+    # A fresh mount drops noload for updates and restores it when locking.
+    systemctl stop "$unit" || fail 'Close Kiwix and library windows, then retry.'
+    if [[ $mode == rw ]]; then
+        if ! mount -t ext4 -o rw,nodev,nosuid,noexec "$source" "$target"; then
+            systemctl start "$unit"
+            fail 'Unlock failed. Requested read-only recovery.'
+        fi
+    else
+        systemctl start "$unit"
+    fi
+fi
+matches_library -O "$mode" || fail 'Could not verify the requested mount mode.'
+echo "EMBERLIB is $description at $target."

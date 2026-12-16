@@ -1,0 +1,9 @@
+[Unit]
+Description=EmberOS read-only ZIM library
+
+[Mount]
+What=/dev/disk/by-label/EMBERLIB
+Where=/run/emberlib
+Type=ext4
+Options=ro,noload,nodev,nosuid,noexec,x-systemd.device-bound
+TimeoutSec=15

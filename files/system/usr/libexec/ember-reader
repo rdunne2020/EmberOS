@@ -1,5 +1,12 @@
 #!/usr/bin/bash
-set -eu
+set -euo pipefail
 if ! id -u reader >/dev/null 2>&1; then
     useradd --create-home --home-dir /var/home/reader --user-group reader
+fi
+
+# Never replace an existing administrator's password or change their groups.
+if ! id -u admin >/dev/null 2>&1; then
+    password_hash=$(printf '%s\n' ember | openssl passwd -6 -stdin)
+    useradd --create-home --home-dir /var/home/admin --user-group \
+        --groups wheel --password "$password_hash" admin
 fi

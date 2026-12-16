@@ -1,0 +1,26 @@
+EmberOS library maintenance
+
+Public administrator account
+Username: admin
+Default password: ember
+
+Anyone who knows this password has full control of this computer.
+Keep the device offline. The password may have been changed by the owner.
+
+Close Kiwix and library windows. Open Terminal and run these commands
+one at a time. Enter the admin password at each password prompt.
+
+  su - admin
+  sudo ember-library unlock
+
+Check that the command reports read-write before copying anything.
+Use the actual path to your replacement file in place of the example.
+The admin account must be able to read that file.
+
+  sudo install -m 0644 "/path/to/Book.zim" /run/emberlib/
+  sudo ember-library lock
+  exit
+
+Check that the lock command reports read-only. If the library is busy,
+close any programs using it and try again. Keep a backup before replacing
+books. Always lock the library after maintenance, even if copying failed.
