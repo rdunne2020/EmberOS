@@ -1,0 +1,4 @@
+# Leave room for a separate library partition on small physical disks.
+[[customizations.filesystem]]
+mountpoint = "/"
+minsize = "32 GiB"

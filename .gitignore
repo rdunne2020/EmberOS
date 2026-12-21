@@ -6,3 +6,6 @@ cosign.private
 *.[zZ][iI][mM]*
 /output/
 *.qcow2
+
+*.raw
+*.raw.xz

@@ -122,12 +122,44 @@ To check changes locally with Bash and the BlueBuild CLI installed, run
 
 ```sh
 bash tests/desktop.sh
+bash tests/os-disk.sh
 bluebuild validate recipes/recipe.yml
 bluebuild build recipes/recipe.yml
 ```
 
 The shell tests simulate desktop, account and mount commands. They check
 shortcut creation, existing accounts, mount transitions and failure recovery.
+
+## Build OS disks locally
+
+GitHub Actions publishes the bootc container. Run the helper from a Linux
+checkout with Podman and sudo. It pulls the source into rootful Podman
+storage and runs [bootc-image-builder](https://github.com/osbuild/bootc-image-builder)
+privileged. Use trusted images only. Choose one command per build.
+
+```sh
+# virt-manager, default published image
+./create-os-disk.sh qcow2
+
+# Whole disk for an x86-64 PC
+./create-os-disk.sh raw
+
+# Use a specific local image listed by sudo podman images
+./create-os-disk.sh --local raw localhost/ember-os:latest
+```
+
+Supply a registry reference as the last argument to select another tag.
+With `--local`, the source must already exist in root's storage. The builder
+itself and some build dependencies may still require network access.
+Each run prints a new path under `output/`. No disk is flashed or uploaded.
+The shell test uses a mock builder to exercise both formats.
+
+The raw blueprint requests a 32 GiB minimum root filesystem. Check the
+actual image size and free space on the target before planning the separate
+EMBERLIB partition. The raw file includes its own partition table and is
+intended for a whole disk. It does not include the archives or Raspberry Pi
+boot support. A standalone emberlib.raw filesystem is a separate VM disk
+and must never be written over the whole OS disk.
 
 ## Try it in virt-manager
 
@@ -139,25 +171,13 @@ sudo dnf install podman virt-manager libvirt-daemon-kvm qemu-kvm edk2-ovmf
 sudo systemctl enable --now virtqemud.socket
 ```
 
-From this checkout, use [bootc-image-builder](https://github.com/osbuild/bootc-image-builder)
-to convert the published container into a bootable QCOW2 disk. Both Podman
-commands use root's storage. The builder runs privileged, so use trusted
-images. The included config.toml requests at least 48 GiB for the root
-filesystem for the OS and updates. Use a fresh output
-directory for each build.
+Build the QCOW2 image above. Its blueprint requests a 48 GiB minimum root
+filesystem. Substitute the printed disk path for the example below.
 
 ```sh
-image=ghcr.io/rdunne2020/ember-os:latest
-sudo podman pull "$image"
-mkdir -p output
-sudo podman run --rm --privileged --security-opt label=type:unconfined_t \
-  -v /var/lib/containers/storage:/var/lib/containers/storage \
-  -v "$PWD/config.toml:/config.toml:ro" \
-  -v "$PWD/output:/output" \
-  quay.io/centos-bootc/bootc-image-builder:latest \
-  --local --type qcow2 --rootfs ext4 "$image"
+disk=output/qcow2.EXAMPLE/qcow2/disk.qcow2
 sudo mkdir -p /var/lib/libvirt/images
-sudo cp -n --sparse=always output/qcow2/disk.qcow2 /var/lib/libvirt/images/ember-os.qcow2
+sudo cp -n --sparse=always "$disk" /var/lib/libvirt/images/ember-os.qcow2
 sudo restorecon -v /var/lib/libvirt/images/ember-os.qcow2
 ```
 
